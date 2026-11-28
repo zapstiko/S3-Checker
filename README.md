@@ -27,6 +27,7 @@ s3-checker -t example -p
 - Dangling S3 CNAME and `NoSuchBucket` takeover detection
 - AWS and S3-compatible providers (DigitalOcean, Wasabi, Backblaze B2, Linode, Scaleway, GCS, custom)
 - Global rate limiting, retries with backoff, proxy support
+- Self-update: `--update` installs the latest GitHub release with checksum verification
 - Console, JSON, JSONL, and CSV output
 - Graceful interruption and scan statistics
 - Zero external Go dependencies
@@ -46,6 +47,7 @@ s3-checker -t example -p
 - Free OSINT sources are now opt-in (`--osint`); GrayHatWarfare remains automatic with `GHW_API_KEY`
 - Fixed the old per-worker rate limiter (which multiplied the effective rate)
 - Output and progress separation for clean piping
+- Self-update (`--update` / `-u`) with SHA-256 verification and a rollback backup
 
 ## Installation
 
@@ -62,6 +64,23 @@ Download macOS, Linux, and Windows binaries from the
 ```bash
 go install github.com/zapstiko/s3-checker@latest
 ```
+
+### Self-update
+
+Update an existing installation in place:
+
+```bash
+s3-checker --update
+```
+
+The updater checks the latest GitHub release, picks the asset for the current
+OS and architecture, verifies the SHA-256 checksum from `checksums.txt`, and
+replaces the running binary. The previous binary is kept next to the new one
+as `s3-checker.old` for rollback.
+
+- Works for `go install` binaries and prebuilt downloads alike
+- Set `GITHUB_TOKEN` (or `GH_TOKEN`) if you hit GitHub API rate limits
+- Available in v2.1.0 and later; older versions must upgrade manually first
 
 Build from source:
 
@@ -81,7 +100,8 @@ export PATH=$PATH:$(go env GOPATH)/bin
 
 | Version | Status | Highlights |
 |---|---|---|
-| [v2.0.0](https://github.com/zapstiko/S3-Checker/releases/tag/v2.0.0) | Latest | Permissions, takeover detection, providers, structured output, 87k wordlist |
+| [v2.1.0](https://github.com/zapstiko/S3-Checker/releases/tag/v2.1.0) | Latest | Self-update (`--update`) with checksum verification and rollback |
+| [v2.0.0](https://github.com/zapstiko/S3-Checker/releases/tag/v2.0.0) | Stable | Permissions, takeover detection, providers, structured output, 87k wordlist |
 | [v1.3.1](https://github.com/zapstiko/S3-Checker/releases/tag/v1.3.1) | Legacy | GrayHatWarfare, osint.sh, `-v` |
 | [v1.3.0](https://github.com/zapstiko/S3-Checker/releases/tag/v1.3.0) | Legacy | Help menu, multi-code exclusion |
 | [v1.2.0](https://github.com/zapstiko/S3-Checker/releases/tag/v1.2.0) | Legacy | Earliest tagged release |
@@ -114,6 +134,9 @@ s3-checker -d domains.txt --takeover-all
 
 # Structured output
 s3-checker -b my-bucket -p -f json -o findings.json
+
+# Update to the latest release
+s3-checker --update
 ```
 
 ## Wordlists
@@ -268,6 +291,7 @@ s3-checker -d <domain|file> [options]
 | `--no-progress` | Disable progress line | |
 | `--no-color` | Disable ANSI colors | |
 | `--takeover-all` | Show non-vulnerable takeover results | |
+| `-u, --update` | Update to the latest GitHub release and exit | |
 | `-v, --version` | Print version | |
 
 ### Output examples

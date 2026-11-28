@@ -3,9 +3,21 @@
 All notable releases of S3 Checker. The source of truth is the
 [GitHub Releases page](https://github.com/zapstiko/S3-Checker/releases).
 
-## v2.0.0 — 2026-11-08
+## v2.1.0 — 2026-11-28
 
 Current release.
+
+### Added
+
+- Self-update: `--update` (or `-u`) checks the latest GitHub release and
+  replaces the running binary in place
+- Asset selection by OS/architecture, SHA-256 verification against the
+  release `checksums.txt`, and a `.old` rollback backup
+- `GITHUB_TOKEN` / `GH_TOKEN` support to avoid GitHub API rate limits
+
+## v2.0.0 — 2026-11-08
+
+Stable release.
 
 ### Added
 

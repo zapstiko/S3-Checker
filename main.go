@@ -15,7 +15,7 @@ import (
 	"time"
 )
 
-const version = "v2.0.0"
+var version = "v2.1.0"
 
 // options holds the fully parsed runtime configuration.
 type options struct {
@@ -48,6 +48,7 @@ type options struct {
 	showVersion   bool
 	followRegion  bool
 	takeoverAll   bool
+	update        bool
 	prov          Provider
 	objectKeys    []string
 }
@@ -56,6 +57,15 @@ func main() {
 	opts := parseFlags()
 	if opts.showVersion {
 		fmt.Printf("s3-checker %s\n", version)
+		return
+	}
+
+	if opts.update {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+		defer cancel()
+		if err := runSelfUpdate(ctx, opts.userAgent); err != nil {
+			fatalf("update failed: %v", err)
+		}
 		return
 	}
 
@@ -166,6 +176,7 @@ func parseFlags() *options {
 		noColor, noProgress, quiet bool
 		jsonOut, showVersion       bool
 		followRegion, takeoverAll  bool
+		updateFlag                 bool
 		maxCandidates, concurrency int
 		rate, retries, objects     int
 		statusFilter               int
@@ -222,6 +233,8 @@ func parseFlags() *options {
 	flag.BoolVar(&noProgress, "no-progress", false, "disable progress line")
 	flag.BoolVar(&quiet, "quiet", false, "suppress banner, progress, and summary")
 	flag.BoolVar(&takeoverAll, "takeover-all", false, "show non-vulnerable takeover results")
+	flag.BoolVar(&updateFlag, "u", false, "update to the latest GitHub release and exit")
+	flag.BoolVar(&updateFlag, "update", false, "update to the latest GitHub release and exit")
 	flag.BoolVar(&showVersion, "v", false, "print version")
 	flag.BoolVar(&showVersion, "version", false, "print version")
 
@@ -297,6 +310,7 @@ func parseFlags() *options {
 		userAgent:     userAgent,
 		followRegion:  followRegion,
 		takeoverAll:   takeoverAll,
+		update:        updateFlag,
 		prov:          prov,
 	}
 
@@ -554,12 +568,17 @@ Output:
        --takeover-all         Show non-vulnerable takeover results
   -v,  --version              Print version
 
+Self-update:
+  -u,  --update               Download and install the latest GitHub release
+       Set GITHUB_TOKEN to avoid GitHub API rate limits
+
 Examples:
   s3-checker -t example
   s3-checker -t example -p -r 25
   s3-checker -w https://raw.githubusercontent.com/zapstiko/S3-Checker/main/wordlists/s3-buckets-master.txt --exact
   s3-checker -b my-bucket,another-bucket -p -f json -o findings.json
   s3-checker -d domains.txt --takeover-all
+  s3-checker --update
 `, version)
 }
 
