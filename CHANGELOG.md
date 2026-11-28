@@ -21,7 +21,9 @@ Current release.
   major-version tagging. Install with
   `go install github.com/zapstiko/s3-checker/v2@latest`; the binary is still
   named `s3-checker`. Legacy v1.x tags remain installable from the original
-  module path.
+  module path. Because the module-path fix landed in this release, v2.0.0
+  cannot be installed with `go install`; use v2.1.0, release binaries, or
+  `go install github.com/zapstiko/s3-checker/v2@v2.1.0`.
 
 ## v2.0.0 — 2026-11-08
 
