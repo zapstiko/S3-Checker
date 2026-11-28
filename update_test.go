@@ -14,8 +14,30 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 )
+
+func TestPayloadSummary(t *testing.T) {
+	if got := payloadSummary(map[int]string{}, 3); got != "" {
+		t.Errorf("empty active should render empty, got %q", got)
+	}
+	got := payloadSummary(map[int]string{0: "beta-assets", 1: "alpha-backup", 2: "gamma-logs"}, 3)
+	want := "alpha-backup, beta-assets, gamma-logs"
+	if got != want {
+		t.Errorf("payloadSummary = %q, want %q", got, want)
+	}
+	got = payloadSummary(map[int]string{0: "b", 1: "a", 2: "c", 3: "d", 4: "e"}, 3)
+	want = "a, b, c (+2 more)"
+	if got != want {
+		t.Errorf("payloadSummary overflow = %q, want %q", got, want)
+	}
+	long := strings.Repeat("x", 50)
+	got = payloadSummary(map[int]string{0: long}, 3)
+	if !strings.HasPrefix(got, long[:37]) || !strings.HasSuffix(got, "...") {
+		t.Errorf("long payload not truncated: %q", got)
+	}
+}
 
 func TestCompareVersions(t *testing.T) {
 	tests := []struct {

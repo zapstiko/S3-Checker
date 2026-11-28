@@ -55,6 +55,10 @@ type Reporter struct {
 	color      bool
 	progress   bool
 
+	active       map[int]string
+	lastPayload  string
+	showPayloads bool
+
 	lastProgress  time.Time
 	wroteProgress bool
 	jsonFirst     bool
@@ -62,11 +66,56 @@ type Reporter struct {
 	stats         Stats
 }
 
+// SetActive records the payload a worker is currently checking.
+func (r *Reporter) SetActive(id int, payload string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.active[id] = payload
+	r.lastPayload = payload
+}
+
+// ClearActive removes a worker's payload once the check finishes.
+func (r *Reporter) ClearActive(id int) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	delete(r.active, id)
+}
+
+// payloadSummary renders up to max in-flight payloads for the progress line.
+func payloadSummary(active map[int]string, max int) string {
+	if len(active) == 0 {
+		return ""
+	}
+	names := make([]string, 0, len(active))
+	for _, name := range active {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	shown := names
+	extra := 0
+	if max > 0 && len(names) > max {
+		shown = names[:max]
+		extra = len(names) - max
+	}
+	for i, name := range shown {
+		if len(name) > 40 {
+			shown[i] = name[:37] + "..."
+		}
+	}
+	out := strings.Join(shown, ", ")
+	if extra > 0 {
+		out += fmt.Sprintf(" (+%d more)", extra)
+	}
+	return out
+}
+
 func newReporter(opts *options) (*Reporter, error) {
 	r := &Reporter{
-		opts:   opts,
-		format: opts.format,
-		stats:  Stats{Regions: make(map[string]int)},
+		opts:         opts,
+		format:       opts.format,
+		stats:        Stats{Regions: make(map[string]int)},
+		active:       make(map[int]string),
+		showPayloads: opts.showPayloads,
 	}
 	if !opts.noColor && os.Getenv("NO_COLOR") == "" && isTerminal(os.Stdout) {
 		r.color = true
@@ -212,7 +261,15 @@ func (r *Reporter) Tick() {
 		return
 	}
 	r.lastProgress = now
-	fmt.Fprintf(os.Stderr, "\r\033[K[+] checked %d | found %d", r.stats.Checked, r.stats.Found)
+	line := fmt.Sprintf("[+] checked %d | found %d", r.stats.Checked, r.stats.Found)
+	if r.showPayloads {
+		if summary := payloadSummary(r.active, 3); summary != "" {
+			line += " | trying: " + summary
+		} else if r.lastPayload != "" {
+			line += " | last: " + r.lastPayload
+		}
+	}
+	fmt.Fprintf(os.Stderr, "\r\033[K%s", line)
 	r.wroteProgress = true
 }
 

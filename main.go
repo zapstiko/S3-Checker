@@ -15,7 +15,7 @@ import (
 	"time"
 )
 
-var version = "v2.1.0"
+var version = "v2.2.0"
 
 // options holds the fully parsed runtime configuration.
 type options struct {
@@ -49,6 +49,7 @@ type options struct {
 	followRegion  bool
 	takeoverAll   bool
 	update        bool
+	showPayloads  bool
 	prov          Provider
 	objectKeys    []string
 }
@@ -177,6 +178,7 @@ func parseFlags() *options {
 		jsonOut, showVersion       bool
 		followRegion, takeoverAll  bool
 		updateFlag                 bool
+		showPayloads               bool
 		maxCandidates, concurrency int
 		rate, retries, objects     int
 		statusFilter               int
@@ -235,6 +237,7 @@ func parseFlags() *options {
 	flag.BoolVar(&takeoverAll, "takeover-all", false, "show non-vulnerable takeover results")
 	flag.BoolVar(&updateFlag, "u", false, "update to the latest GitHub release and exit")
 	flag.BoolVar(&updateFlag, "update", false, "update to the latest GitHub release and exit")
+	flag.BoolVar(&showPayloads, "show-payloads", true, "show the bucket names being tried on the progress line (valid findings always stay)")
 	flag.BoolVar(&showVersion, "v", false, "print version")
 	flag.BoolVar(&showVersion, "version", false, "print version")
 
@@ -311,6 +314,7 @@ func parseFlags() *options {
 		followRegion:  followRegion,
 		takeoverAll:   takeoverAll,
 		update:        updateFlag,
+		showPayloads:  showPayloads,
 		prov:          prov,
 	}
 
@@ -405,7 +409,7 @@ func runBucketScan(ctx context.Context, checker *Checker, reporter *Reporter, ca
 
 	for i := 0; i < concurrency; i++ {
 		wg.Add(1)
-		go func() {
+		go func(id int) {
 			defer wg.Done()
 			for {
 				select {
@@ -415,7 +419,9 @@ func runBucketScan(ctx context.Context, checker *Checker, reporter *Reporter, ca
 					if !ok {
 						return
 					}
+					reporter.SetActive(id, bucket)
 					res := checker.Check(ctx, bucket)
+					reporter.ClearActive(id)
 					if ctx.Err() != nil {
 						return
 					}
@@ -423,7 +429,7 @@ func runBucketScan(ctx context.Context, checker *Checker, reporter *Reporter, ca
 					reporter.Tick()
 				}
 			}
-		}()
+		}(i)
 	}
 
 feed:
@@ -450,7 +456,7 @@ func runTakeoverScan(ctx context.Context, checker *Checker, reporter *Reporter, 
 	var wg sync.WaitGroup
 	for i := 0; i < concurrency; i++ {
 		wg.Add(1)
-		go func() {
+		go func(id int) {
 			defer wg.Done()
 			for {
 				select {
@@ -460,14 +466,17 @@ func runTakeoverScan(ctx context.Context, checker *Checker, reporter *Reporter, 
 					if !ok {
 						return
 					}
+					reporter.SetActive(1000+id, domain)
 					res := checker.DetectTakeover(ctx, domain)
+					reporter.ClearActive(1000 + id)
 					if ctx.Err() != nil {
 						return
 					}
 					reporter.ReportTakeover(res)
+					reporter.Tick()
 				}
 			}
-		}()
+		}(i)
 	}
 
 feed:
@@ -566,6 +575,7 @@ Output:
        --no-progress          Disable progress line
        --no-color             Disable colors
        --takeover-all         Show non-vulnerable takeover results
+       --show-payloads        Show tried payloads on the progress line (default true)
   -v,  --version              Print version
 
 Self-update:

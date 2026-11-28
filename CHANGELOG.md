@@ -3,6 +3,18 @@
 All notable releases of S3 Checker. The source of truth is the
 [GitHub Releases page](https://github.com/zapstiko/S3-Checker/releases).
 
+## v2.2.0 — 2026-11-28
+
+Current release.
+
+### Added
+
+- Live payload view: the progress line shows the bucket names currently being
+  tried (`--show-payloads`, on by default; disable with `--show-payloads=false`).
+  Tried payloads vanish as the line refreshes — only valid findings
+  (PUBLIC / PRIVATE / EXISTS) stay in the terminal.
+- Takeover scans now show progress for the domains being checked.
+
 ## v2.1.0 — 2026-11-28
 
 Current release.

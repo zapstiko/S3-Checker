@@ -28,6 +28,7 @@ s3-checker -t example -p
 - AWS and S3-compatible providers (DigitalOcean, Wasabi, Backblaze B2, Linode, Scaleway, GCS, custom)
 - Global rate limiting, retries with backoff, proxy support
 - Self-update: `--update` installs the latest GitHub release with checksum verification
+- Live payload view in the progress line — tried payloads vanish, only findings stay
 - Console, JSON, JSONL, and CSV output
 - Graceful interruption and scan statistics
 - Zero external Go dependencies
@@ -299,6 +300,7 @@ s3-checker -d <domain|file> [options]
 | `--no-progress` | Disable progress line | |
 | `--no-color` | Disable ANSI colors | |
 | `--takeover-all` | Show non-vulnerable takeover results | |
+| `--show-payloads` | Show tried payloads on the progress line (valid findings always stay) | on |
 | `-u, --update` | Update to the latest GitHub release and exit | |
 | `-v, --version` | Print version | |
 
