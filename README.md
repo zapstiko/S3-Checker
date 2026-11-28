@@ -62,7 +62,15 @@ Download macOS, Linux, and Windows binaries from the
 ### Using Go
 
 ```bash
-go install github.com/zapstiko/s3-checker@latest
+go install github.com/zapstiko/s3-checker/v2@latest
+```
+
+The `/v2` module path follows Go's major-version tagging; the installed binary is still `s3-checker`.
+
+Legacy v1.x releases remain installable from the original module path:
+
+```bash
+go install github.com/zapstiko/s3-checker@v1.3.1
 ```
 
 ### Self-update

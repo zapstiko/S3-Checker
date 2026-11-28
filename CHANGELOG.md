@@ -15,6 +15,14 @@ Current release.
   release `checksums.txt`, and a `.old` rollback backup
 - `GITHUB_TOKEN` / `GH_TOKEN` support to avoid GitHub API rate limits
 
+### Changed
+
+- Module path moved to `github.com/zapstiko/s3-checker/v2` to follow Go
+  major-version tagging. Install with
+  `go install github.com/zapstiko/s3-checker/v2@latest`; the binary is still
+  named `s3-checker`. Legacy v1.x tags remain installable from the original
+  module path.
+
 ## v2.0.0 — 2026-11-08
 
 Stable release.
